@@ -6,7 +6,7 @@ import plotly.graph_objects as go
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer
 from reportlab.lib.styles import getSampleStyleSheet
 
-API = "http://localhost:8000"
+API = "https://insurellm.onrender.com"
 
 st.set_page_config(page_title="Insurance AI Underwriting", layout="wide")
 
