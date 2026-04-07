@@ -14,9 +14,8 @@ from langchain_community.embeddings import HuggingFaceEmbeddings
 PERSIST_DIR = "chroma_db"
 
 embedding_model = HuggingFaceEmbeddings(
-    model_name="BAAI/bge-large-en"
+    model_name="BAAI/bge-small-en"
 )
-
 
 # ================================
 # 🚀 INITIALIZE VECTOR STORE
