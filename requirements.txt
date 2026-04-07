@@ -1,0 +1,30 @@
+fastapi
+uvicorn[standard]
+streamlit
+
+# PDF parsing
+pymupdf
+
+# Vector DB
+chromadb
+
+# ML / embeddings
+scikit-learn
+sentence-transformers
+
+# LangChain (new modular structure)
+langchain
+langchain-community
+langchain-core
+
+# LLM APIs
+groq
+
+# Env config
+python-dotenv
+
+# UI / Charts
+plotly
+
+# PDF export
+reportlab

@@ -1,0 +1,21 @@
+# Virtual env
+venv/
+.venv/
+env/
+
+# Secrets
+.env
+
+# Data files
+data/
+chroma_db/
+
+# Generated files
+*.pdf
+
+# Python cache
+__pycache__/
+*.pyc
+
+# OS files
+.DS_Store
