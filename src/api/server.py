@@ -13,7 +13,9 @@ from src.llm.frontier_llm import get_llm
 print("🚀 LOADING INSURANCE POLICY SERVER")
 
 app = FastAPI()
-
+@app.get("/")
+def health_check():
+    return {"status": "ok"}
 
 # ================================
 # INGEST ENDPOINT
