@@ -1,0 +1,9 @@
+# create this file in VS Code and save it as .railwayignore
+.venv/
+venv/
+chroma_db/
+data/
+__pycache__/
+*.pyc
+*.pdf
+.env
