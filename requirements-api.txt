@@ -9,3 +9,5 @@ langchain-community
 langchain-core
 groq
 python-dotenv
+torch --extra-index-url https://download.pytorch.org/whl/cpu
+python-multipart
