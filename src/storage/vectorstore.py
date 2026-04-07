@@ -1,36 +1,51 @@
 import uuid
+import os
 from typing import List, Optional
 
-# ✅ UPDATED IMPORTS (NEW LANGCHAIN STRUCTURE)
 from langchain_community.vectorstores import Chroma
 from langchain_core.documents import Document
 from langchain_community.embeddings import HuggingFaceEmbeddings
 
+# ================================
+# CONFIG
+# ================================
+
+PERSIST_DIR = "/tmp/chroma_db"
+
+os.makedirs(PERSIST_DIR, exist_ok=True)
+os.makedirs("/tmp/hf_cache", exist_ok=True)
 
 # ================================
-# 🔧 CONFIG
+# LAZY EMBEDDING LOADER
 # ================================
 
-PERSIST_DIR = "chroma_db"
+_embedding_model = None
 
-embedding_model = HuggingFaceEmbeddings(
-    model_name="BAAI/bge-small-en"
-)
+def get_embedding_model():
+    global _embedding_model
+    if _embedding_model is None:
+        os.environ["TRANSFORMERS_CACHE"] = "/tmp/hf_cache"
+        os.environ["HF_HOME"] = "/tmp/hf_cache"
+        os.environ["SENTENCE_TRANSFORMERS_HOME"] = "/tmp/hf_cache"
+        _embedding_model = HuggingFaceEmbeddings(
+            model_name="BAAI/bge-small-en",
+            cache_folder="/tmp/hf_cache"
+        )
+    return _embedding_model
 
 # ================================
-# 🚀 INITIALIZE VECTOR STORE
+# INITIALIZE VECTOR STORE
 # ================================
 
 def get_vectorstore(collection_name: str = "policy_docs") -> Chroma:
     return Chroma(
         collection_name=collection_name,
-        embedding_function=embedding_model,
+        embedding_function=get_embedding_model(),
         persist_directory=PERSIST_DIR
     )
 
-
 # ================================
-# 📥 ADD DOCUMENTS TO VECTOR DB
+# ADD DOCUMENTS TO VECTOR DB
 # ================================
 
 def add_documents(
@@ -71,9 +86,8 @@ def add_documents(
 
     vectordb.persist()
 
-
 # ================================
-# 🔍 RETRIEVER (WITH FILTER)
+# RETRIEVER (WITH FILTER)
 # ================================
 
 def get_retriever(
@@ -88,20 +102,14 @@ def get_retriever(
 
     return vectordb.as_retriever(search_kwargs=search_kwargs)
 
-
 # ================================
-# 📄 GET ALL DOCUMENTS (FOR BM25)
+# GET ALL DOCUMENTS (FOR BM25)
 # ================================
 
 def get_all_documents(
     vectordb: Chroma,
     doc_id: Optional[str] = None
 ) -> List[Document]:
-    """
-    Compatible with ALL Chroma versions
-    """
-
-    # ✅ DO NOT include "ids" (causes error)
     results = vectordb.get(include=["documents", "metadatas"])
 
     documents = []
@@ -121,9 +129,8 @@ def get_all_documents(
 
     return documents
 
-
 # ================================
-# 🧠 HYBRID SUPPORT LOADER
+# HYBRID SUPPORT LOADER
 # ================================
 
 def load_documents_for_bm25(
@@ -132,20 +139,14 @@ def load_documents_for_bm25(
 ) -> List[Document]:
     return get_all_documents(vectordb, doc_id)
 
-
 # ================================
-# ❌ DELETE DOCUMENTS
+# DELETE DOCUMENTS
 # ================================
 
 def delete_document(
     vectordb: Chroma,
     doc_id: str
 ):
-    """
-    Compatible delete (no include issues)
-    """
-
-    # ✅ Use default get() → includes ids automatically
     results = vectordb.get()
 
     ids_to_delete = []
@@ -160,9 +161,8 @@ def delete_document(
         vectordb.delete(ids=ids_to_delete)
         vectordb.persist()
 
-
 # ================================
-# 🧹 CLEAR DATABASE
+# CLEAR DATABASE
 # ================================
 
 def clear_vectorstore(vectordb: Chroma):
